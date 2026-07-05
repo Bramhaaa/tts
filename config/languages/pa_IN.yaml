@@ -1,0 +1,32 @@
+language_code: pa
+country_code: IN
+associated_script: GURMUKHI
+unicode_range: 0A00-0A7F
+lexical_primitives:
+  cardinals:
+    0: ਸਿਫ਼ਰ
+    1: ਇੱਕ
+    2: ਦੋ
+    3: ਤਿੰਨ
+    4: ਚਾਰ
+    5: ਪੰਜ
+    6: ਛੇ
+    7: ਸੱਤ
+    8: ਅੱਠ
+    9: ਨੌ
+  ordinals:
+    1: ਪਹਿਲਾ
+    2: ਦੂਜਾ
+    3: ਤੀਜਾ
+    4: ਚੌਥਾ
+    default_suffix: ਵਾਂ
+  currency:
+    INR: ਰੁਪਏ
+    USD: ਡਾਲਰ
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

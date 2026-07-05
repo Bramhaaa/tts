@@ -1,0 +1,32 @@
+language_code: sat
+country_code: IN
+associated_script: OL_CHIKI
+unicode_range: 1C50-1C7F
+lexical_primitives:
+  cardinals:
+    0: ᱥᱩᱱ
+    1: ᱢᱤᱫ
+    2: ᱵᱟᱨ
+    3: ᱯᱮ
+    4: ᱯᱩᱱ
+    5: ᱢᱚᱬᱮ
+    6: ᱛᱩᱨᱩᱭ
+    7: ᱮᱭᱟᱭ
+    8: ᱤᱨᱟᱹᱞ
+    9: ᱟᱨᱮ
+  ordinals:
+    1: ᱢᱤᱫᱟᱜ
+    2: ᱵᱟᱨᱟᱜ
+    3: ᱯᱮᱭᱟᱜ
+    4: ᱯᱩᱱᱟᱜ
+    default_suffix: ᱟᱜ
+  currency:
+    INR: ᱴᱟᱠᱟ
+    USD: ডলার
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

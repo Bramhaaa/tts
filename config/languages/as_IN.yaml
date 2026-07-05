@@ -1,0 +1,32 @@
+language_code: as
+country_code: IN
+associated_script: BENGALI
+unicode_range: 0980-09FF
+lexical_primitives:
+  cardinals:
+    0: শূন্য
+    1: এক
+    2: দুই
+    3: তিনি
+    4: চাৰি
+    5: পাঁচ
+    6: ছয়
+    7: সাত
+    8: আঠ
+    9: নয়
+  ordinals:
+    1: প্রথম
+    2: দ্বিতীয়
+    3: তৃতীয়
+    4: চতুর্থ
+    default_suffix: তম
+  currency:
+    INR: টকা
+    USD: ডলাৰ
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

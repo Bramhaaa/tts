@@ -1,0 +1,32 @@
+language_code: ml
+country_code: IN
+associated_script: MALAYALAM
+unicode_range: 0D00-0D7F
+lexical_primitives:
+  cardinals:
+    0: പൂജ്യം
+    1: ഒന്ന്
+    2: രണ്ട്
+    3: മൂന്ന്
+    4: നാല്
+    5: അഞ്ച്
+    6: ആറ്
+    7: ഏഴ്
+    8: എട്ട്
+    9: ഒൻപത്
+  ordinals:
+    1: ഒന്നാം
+    2: രണ്ടാം
+    3: മൂന്നാം
+    4: നാലാം
+    default_suffix: ആം
+  currency:
+    INR: രൂപ
+    USD: ഡോളർ
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

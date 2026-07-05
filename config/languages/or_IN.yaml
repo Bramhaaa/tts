@@ -1,0 +1,32 @@
+language_code: or
+country_code: IN
+associated_script: ODIA
+unicode_range: 0B00-0B7F
+lexical_primitives:
+  cardinals:
+    0: ଶୂନ୍ୟ
+    1: ଏକ
+    2: ଦୁଇ
+    3: ତିନି
+    4: ଚାରି
+    5: ପାଞ୍ଚ
+    6: ଛଅ
+    7: ସାତ
+    8: ଆଠ
+    9: ନଅ
+  ordinals:
+    1: ପ୍ରଥମ
+    2: ଦ୍ୱିତୀୟ
+    3: ତୃତୀୟ
+    4: ଚତୁର୍ଥ
+    default_suffix: ତମ
+  currency:
+    INR: ଟଙ୍କା
+    USD: ଡଲାର
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

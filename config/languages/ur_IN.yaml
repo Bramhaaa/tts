@@ -1,0 +1,32 @@
+language_code: ur
+country_code: IN
+associated_script: ARABIC
+unicode_range: 0600-06FF
+lexical_primitives:
+  cardinals:
+    0: صفر
+    1: ایک
+    2: دو
+    3: تین
+    4: چار
+    5: پانچ
+    6: چھ
+    7: سات
+    8: آٹھ
+    9: نو
+  ordinals:
+    1: پہلا
+    2: دوسرا
+    3: تیسرا
+    4: چوتھا
+    default_suffix: واں
+  currency:
+    INR: روپے
+    USD: ڈالر
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

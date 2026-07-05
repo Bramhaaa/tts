@@ -1,0 +1,32 @@
+language_code: mni
+country_code: IN
+associated_script: MEITEI_MAYEK
+unicode_range: ABC0-ABFFꫠ-꫶
+lexical_primitives:
+  cardinals:
+    0: ꯑꯃꯨꯗꯤ
+    1: ꯑꯃꯥ
+    2: ꯑꯅꯤ
+    3: ꯑꯍꯨꯝ
+    4: ꯃꯔꯤ
+    5: ꯃꯉꯥ
+    6: ꯇꯔꯨꯛ
+    7: ꯇꯔꯦ็ต
+    8: ꯅꯤꯄꯥꯜ
+    9: ꯃꯥꯄꯜ
+  ordinals:
+    1: ꯑꯍꯥꯅꯕꯥ
+    2: ꯑꯅꯤꯁꯨꯕꯥ
+    3: ꯑꯍꯨꯝꯁꯨꯕꯥ
+    4: ꯃꯔꯤꯁꯨꯕꯥ
+    default_suffix: ꯁꯨꯕꯥ
+  currency:
+    INR: লুপা
+    USD: ডলার
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

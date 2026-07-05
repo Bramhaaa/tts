@@ -1,0 +1,32 @@
+language_code: sd
+country_code: IN
+associated_script: ARABIC
+unicode_range: 0600-06FF
+lexical_primitives:
+  cardinals:
+    0: ٻُڙي
+    1: هِڪُ
+    2: ٻَہ
+    3: ٽي
+    4: چارِ
+    5: پَنجَ
+    6: ڇَهَہ
+    7: سَتَ
+    8: اَٺَ
+    9: ناوُ
+  ordinals:
+    1: پہريون
+    2: ٻيون
+    3: ٽيون
+    4: चौथों
+    default_suffix: ون
+  currency:
+    INR: روپيا
+    USD: ڊالر
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

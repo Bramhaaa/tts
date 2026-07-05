@@ -1,0 +1,32 @@
+language_code: gu
+country_code: IN
+associated_script: GUJARATI
+unicode_range: 0A80-0AFF
+lexical_primitives:
+  cardinals:
+    0: શૂન્ય
+    1: એક
+    2: બે
+    3: ત્રણ
+    4: ચાર
+    5: પાંચ
+    6: છ
+    7: સાત
+    8: આઠ
+    9: નવ
+  ordinals:
+    1: પહેલું
+    2: બીજું
+    3: ત્રીજું
+    4: ચોથું
+    default_suffix: મું
+  currency:
+    INR: રૂપિયા
+    USD: ડોલર
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

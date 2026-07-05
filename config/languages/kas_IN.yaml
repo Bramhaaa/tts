@@ -1,0 +1,32 @@
+language_code: kas
+country_code: IN
+associated_script: ARABIC
+unicode_range: 0600-06FF
+lexical_primitives:
+  cardinals:
+    0: صفر
+    1: اکھ
+    2: زہ
+    3: ترے
+    4: ژور
+    5: پانژ
+    6: شے
+    7: ستھ
+    8: اٹھ
+    9: نو
+  ordinals:
+    1: گوڈنُک
+    2: دویِم
+    3: تریِم
+    4: ژورِم
+    default_suffix: یِم
+  currency:
+    INR: روپیہ
+    USD: ڈالر
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

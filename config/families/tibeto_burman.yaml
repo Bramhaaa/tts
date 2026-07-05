@@ -1,0 +1,7 @@
+# Tibeto-Burman Family Configuration
+inheritance: universal_base
+
+number_system:
+  type: lakh_crore
+  lakh: 100000
+  crore: 10000000

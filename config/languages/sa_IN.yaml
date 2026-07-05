@@ -1,0 +1,32 @@
+language_code: sa
+country_code: IN
+associated_script: DEVANAGARI
+unicode_range: 0900-097F
+lexical_primitives:
+  cardinals:
+    0: शून्यम्
+    1: एकम्
+    2: द्वे
+    3: त्रीणि
+    4: चत्वारि
+    5: पञ्च
+    6: षट्
+    7: सप्त
+    8: अष्ट
+    9: नव
+  ordinals:
+    1: प्रथमः
+    2: द्वितीयः
+    3: तृतीयः
+    4: चतुर्थः
+    default_suffix: तमः
+  currency:
+    INR: रूप्यकाणि
+    USD: डालरः
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

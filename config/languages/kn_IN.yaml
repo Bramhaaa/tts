@@ -1,0 +1,32 @@
+language_code: kn
+country_code: IN
+associated_script: KANNADA
+unicode_range: 0C80-0CFF
+lexical_primitives:
+  cardinals:
+    0: ಸೊನ್ನೆ
+    1: ಒಂದು
+    2: ಎರಡು
+    3: ಮೂರು
+    4: ನಾಲ್ಕು
+    5: ಐದು
+    6: ಆರು
+    7: ಏಳು
+    8: ಎಂಟು
+    9: ಒಂಬತ್ತು
+  ordinals:
+    1: ಮೊದಲನೆಯ
+    2: ಎರಡನೆಯ
+    3: ಮೂರನೆಯ
+    4: ನಾಲ್ಕನೆಯ
+    default_suffix: ನೆಯ
+  currency:
+    INR: ರೂಪಾಯಿ
+    USD: ಡಾಲರ್
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

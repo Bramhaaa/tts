@@ -1,0 +1,5 @@
+# Austroasiatic Family Configuration
+inheritance: universal_base
+
+number_system:
+  type: decimal

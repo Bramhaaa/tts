@@ -1,0 +1,32 @@
+language_code: te
+country_code: IN
+associated_script: TELUGU
+unicode_range: 0C00-0C7F
+lexical_primitives:
+  cardinals:
+    0: సున్నా
+    1: ఒకటి
+    2: రెండు
+    3: మూడు
+    4: నాలుగు
+    5: ఐదు
+    6: ఆరు
+    7: ఏడు
+    8: ఎనిమిది
+    9: తొమ్మిది
+  ordinals:
+    1: మొదటి
+    2: రెండవ
+    3: మూడవ
+    4: నాల్గవ
+    default_suffix: వ
+  currency:
+    INR: రూపాయలు
+    USD: డాలర్లు
+  symbol_map:
+    ₹: INR
+    $: USD
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false
