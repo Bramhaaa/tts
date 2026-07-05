@@ -1,0 +1,8 @@
+# Universal Base Configuration
+punctuation:
+  chars: "[.,\\/#!$%\\^&\\*;:{}=\\-_`~()?+'\"\\\\]"
+
+universal_number_groups:
+  thousand: 1000
+  million: 1000000
+  billion: 1000000000

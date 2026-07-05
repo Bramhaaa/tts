@@ -1,0 +1,34 @@
+# Language Asset Configuration: Bengali (bn-IN)
+language_code: "bn"
+country_code: "IN"
+associated_script: "BENGALI"
+unicode_range: "0980-09FF"
+lexical_primitives:
+  cardinals:
+    0: "শূন্য"
+    1: "এক"
+    2: "দুই"
+    3: "তিন"
+    4: "চার"
+    5: "পাঁচ"
+    10: "দশ"
+    100: "শত"
+    1000: "হাজার"
+    100000: "লক্ষ"
+    10000000: "কোটি"
+  ordinals:
+    1: "প্রথম"
+    2: "দ্বিতীয়"
+    3: "তৃতীয়"
+    4: "চতুর্থ"
+    default_suffix: "তম"
+  currency:
+    INR: "রুপি"
+    USD: "ডলার"
+  symbol_map:
+    "₹": "INR"
+    "$": "USD"
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false

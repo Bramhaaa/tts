@@ -1,0 +1,34 @@
+# Language Asset Configuration: Tamil (ta-IN)
+language_code: "ta"
+country_code: "IN"
+associated_script: "TAMIL"
+unicode_range: "0B80-0BFF"
+lexical_primitives:
+  cardinals:
+    0: "பூஜ்ஜியம்"
+    1: "ஒன்று"
+    2: "இரண்டு"
+    3: "மூன்று"
+    4: "நான்கு"
+    5: "ஐந்து"
+    10: "பத்து"
+    100: "நூறு"
+    1000: "ஆயிரம்"
+    100000: "இலட்சம்"
+    10000000: "கோடி"
+  ordinals:
+    1: "முதலாவது"
+    2: "இரண்டாவது"
+    3: "மூன்றாவது"
+    4: "நான்காவது"
+    default_suffix: "ஆவது"
+  currency:
+    INR: "ரூபாய்"
+    USD: "டாலர்"
+  symbol_map:
+    "₹": "INR"
+    "$": "USD"
+morphosyntax_paradigms:
+  oblique_case_trigger_tokens: []
+  rules:
+    apply_oblique_plural_nasalization: false
