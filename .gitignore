@@ -6,3 +6,6 @@ __pycache__/
 .hypothesis/
 *.far
 .DS_Store
+datasets/raw/
+datasets/processed/
+datasets/cache/

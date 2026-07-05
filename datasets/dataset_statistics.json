@@ -1,0 +1,33 @@
+{
+    "sample_counts": {
+        "train": 10523,
+        "validation": 1315,
+        "test": 1316
+    },
+    "language_distribution": {
+        "hi": 13154
+    },
+    "entity_distribution": {
+        "CODE_MIXED_TEXT": 8999,
+        "ABBREVIATION": 4155
+    },
+    "missing_categories": [
+        "PINCODE",
+        "ORDINAL",
+        "CURRENCY",
+        "DECIMAL",
+        "URL",
+        "CARDINAL",
+        "ACRONYM",
+        "MEASURE",
+        "TIME",
+        "EMAIL",
+        "MIXED_SCRIPT",
+        "DATE",
+        "TELEPHONE",
+        "ROMAN_NUMERALS",
+        "FRACTION"
+    ],
+    "duplicate_count": 0,
+    "average_token_length": 5.19
+}
