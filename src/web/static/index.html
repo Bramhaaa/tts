@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indic Multilingual Text Normalization Framework</title>
+    <!-- Outfit Font for clean premium look and JetBrains Mono for console/traces -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <span class="pulse-indicator"></span>
+                <h1>Indic<span>Norm</span></h1>
+                <span class="badge">v0.1.0</span>
+            </div>
+            <p class="subtitle">Neural-Symbolic Inductive Grammar Text Normalization for the 22 Scheduled Indian Languages</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs-nav">
+            <button class="tab-btn active" data-tab="normalizer-tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                Normalizer Console
+            </button>
+            <button class="tab-btn" data-tab="sandbox-tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+                Sandbox Playground
+            </button>
+            <button class="tab-btn" data-tab="testing-tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                Interactive Testing
+            </button>
+            <button class="tab-btn" data-tab="analytics-tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                Dataset Analytics
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content-container">
+            
+            <!-- TAB 1: NORMALIZER CONSOLE -->
+            <section id="normalizer-tab" class="tab-content active">
+                <div class="grid-2col">
+                    
+                    <!-- Left: Control Panel -->
+                    <div class="glass-card panel-input">
+                        <div class="card-header">
+                            <h2>Normalization Input</h2>
+                            <span class="status-indicator">Ready</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="lang-select">Target Language</label>
+                            <div class="select-wrapper">
+                                <select id="lang-select">
+                                    <option value="" disabled selected>Loading languages...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="text-input">Text to Normalize</label>
+                            <textarea id="text-input" placeholder="Type or select a sample below... (e.g. 5, ₹ 500, 29-06-2026 में)"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <button id="normalize-btn" class="primary-btn">
+                                <span>Normalize Text</span>
+                                <span class="spinner hidden"></span>
+                            </button>
+                        </div>
+
+                        <div class="samples-section">
+                            <h3>Quick Samples</h3>
+                            <div class="samples-list">
+                                <button class="sample-tag" data-text="5" data-lang="hi">5 (Cardinal - Hindi)</button>
+                                <button class="sample-tag" data-text="5" data-lang="ta">5 (Cardinal - Tamil)</button>
+                                <button class="sample-tag" data-text="5" data-lang="bn">5 (Cardinal - Bengali)</button>
+                                <button class="sample-tag" data-text="5वां स्थान" data-lang="hi">5वां स्थान (Ordinal - Hindi)</button>
+                                <button class="sample-tag" data-text="₹ 500" data-lang="hi">₹ 500 (Currency - Hindi)</button>
+                                <button class="sample-tag" data-text="2026 में" data-lang="hi">2026 में (Year/Date - Hindi)</button>
+                                <button class="sample-tag" data-text="29-06-2026" data-lang="hi">29-06-2026 (Full Date - Hindi)</button>
+                                <button class="sample-tag" data-text="9876543210" data-lang="hi">9876543210 (Telephone - Hindi)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Results Panel -->
+                    <div class="glass-card panel-results">
+                        <div class="card-header">
+                            <h2>Normalized Output</h2>
+                        </div>
+                        
+                        <div class="result-box-container">
+                            <div id="normalized-result" class="result-placeholder">
+                                Run normalization to see output word forms...
+                            </div>
+                        </div>
+
+                        <div class="trace-section">
+                            <div class="section-title-with-badge">
+                                <h3>Pipeline Execution Trace</h3>
+                                <span class="badge secondary hidden" id="trace-badge">4 Steps</span>
+                            </div>
+                            <div id="pipeline-trace-container" class="trace-empty-state">
+                                Visual steps of the Neural-Symbolic pipeline will be displayed here.
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- TAB 2: INTERACTIVE TESTING -->
+            <section id="testing-tab" class="tab-content">
+                <div class="grid-layout-testing">
+                    
+                    <!-- Info Panel -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>Test Automation Panel</h2>
+                        </div>
+                        <p class="description">
+                            The framework contains an advanced test suite covering **unit tests**, **end-to-end integration pipelines**, and **fuzz testing (property-based)** using Hypothesis.
+                        </p>
+                        
+                        <div class="testing-grid-cards">
+                            <div class="mini-card">
+                                <h4>Unit Tests</h4>
+                                <p>Validates individual component modules (Tokenization, Semantic Classifier, Context Filters, and FST Serializer).</p>
+                            </div>
+                            <div class="mini-card">
+                                <h4>Integration Tests</h4>
+                                <p>Verifies E2E transduction logic across all 22 scheduled languages with the correct native script composition mappings.</p>
+                            </div>
+                            <div class="mini-card">
+                                <h4>Property-based Fuzzing</h4>
+                                <p>Uses Hypothesis to generate pseudo-random inputs to verify robust schema validation and avoid infinite compose recursion.</p>
+                            </div>
+                        </div>
+
+                        <button id="run-tests-btn" class="primary-btn pulse-glow">
+                            <span>Execute PyTest Suite</span>
+                            <span class="spinner hidden"></span>
+                        </button>
+                    </div>
+
+                    <!-- Terminal Output -->
+                    <div class="glass-card console-card">
+                        <div class="terminal-header">
+                            <div class="terminal-dots">
+                                <span class="dot red"></span>
+                                <span class="dot yellow"></span>
+                                <span class="dot green"></span>
+                            </div>
+                            <div class="terminal-title">bash - pytest tests/</div>
+                            <span class="terminal-status" id="test-status-badge">Idle</span>
+                        </div>
+                        <pre id="test-console-output" class="terminal-body">Click 'Execute PyTest Suite' to trigger the pytest subprocess run...</pre>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- TAB 3: DATASET ANALYTICS -->
+            <section id="analytics-tab" class="tab-content">
+                <div class="analytics-layout">
+                    
+                    <!-- Stats Highlights -->
+                    <div class="stats-overview-grid" id="stats-cards-container">
+                        <div class="glass-card stat-card">
+                            <span class="stat-icon purple">📊</span>
+                            <h3>Train Partition</h3>
+                            <p class="stat-number" id="stat-train-count">-</p>
+                            <span class="stat-label">Samples</span>
+                        </div>
+                        <div class="glass-card stat-card">
+                            <span class="stat-icon green">🧪</span>
+                            <h3>Validation Partition</h3>
+                            <p class="stat-number" id="stat-val-count">-</p>
+                            <span class="stat-label">Samples</span>
+                        </div>
+                        <div class="glass-card stat-card">
+                            <span class="stat-icon blue">🔍</span>
+                            <h3>Test Partition</h3>
+                            <p class="stat-number" id="stat-test-count">-</p>
+                            <span class="stat-label">Samples</span>
+                        </div>
+                        <div class="glass-card stat-card">
+                            <span class="stat-icon orange">📖</span>
+                            <h3>Total Records</h3>
+                            <p class="stat-number" id="stat-total-count">-</p>
+                            <span class="stat-label">HinglishNorm + Manuals</span>
+                        </div>
+                    </div>
+
+                    <!-- Distribution Charts -->
+                    <div class="grid-2col" style="margin-top: 2rem;">
+                        
+                        <!-- Entities -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h2>NSW Category Distribution</h2>
+                            </div>
+                            <div class="dist-list" id="nsw-dist-list">
+                                <div class="dist-loading">Loading dataset stats...</div>
+                            </div>
+                        </div>
+
+                        <!-- Missing configs / tags -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h2>Missing Schema Categories</h2>
+                            </div>
+                            <p class="description">
+                                The inventory identifies the following categories from the universal schema that are currently unpopulated/missing in the processed datasets:
+                            </p>
+                            <div class="tags-container" id="missing-categories-container">
+                                <!-- Missing tags here -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- TAB 4: SANDBOX PLAYGROUND -->
+            <section id="sandbox-tab" class="tab-content">
+                <div class="grid-2col">
+                    
+                    <!-- Left: Code Editor Card -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>Inductive FST Python Code</h2>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="sandbox-code">Python FST Definition</label>
+                            <textarea id="sandbox-code" class="code-textarea" style="font-family: var(--font-mono); font-size: 0.85rem; min-height: 250px; background: rgba(10,10,15,0.7);" placeholder="import pynini..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sandbox-test-input">Test String Input (transduced against compiled FST)</label>
+                            <input type="text" id="sandbox-test-input" placeholder="e.g. 5" style="width: 100%; background: rgba(25, 25, 35, 0.6); border: 1px solid var(--card-border); border-radius: 8px; color: var(--text-primary); padding: 0.75rem 1rem; font-family: var(--font-outfit); outline: none;">
+                        </div>
+
+                        <div class="form-group">
+                            <button id="run-sandbox-btn" class="primary-btn pulse-glow">
+                                <span>Compile and Test FST</span>
+                                <span class="spinner hidden"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Prover Report Card -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>Sandbox Prover Verification Report</h2>
+                            <span id="sandbox-status-badge" class="badge secondary">Idle</span>
+                        </div>
+
+                        <div class="sandbox-results-panel" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                            
+                            <!-- Graph Properties -->
+                            <div class="trace-step">
+                                <div class="trace-step-header">
+                                    <span>Transducer Properties</span>
+                                </div>
+                                <div class="attributes-list">
+                                    <div class="attr-row">
+                                        <span class="attr-key">Number of States</span>
+                                        <span class="attr-val" id="sandbox-num-states">-</span>
+                                    </div>
+                                    <div class="attr-row">
+                                        <span class="attr-key">Start State ID</span>
+                                        <span class="attr-val" id="sandbox-start-state">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Validation Tests Checklist -->
+                            <div class="trace-step">
+                                <div class="trace-step-header">
+                                    <span>Automated Stability Assertions</span>
+                                </div>
+                                <div class="attributes-list">
+                                    <div class="attr-row">
+                                        <span class="attr-key">1. Empty Graph Assertion</span>
+                                        <span class="attr-val" id="assertion-empty">-</span>
+                                    </div>
+                                    <div class="attr-row">
+                                        <span class="attr-key">2. Epsilon Cycle Assertion</span>
+                                        <span class="attr-val" id="assertion-epsilon">-</span>
+                                    </div>
+                                    <div class="attr-row">
+                                        <span class="attr-key">3. Property-Based Fuzz Stability Assertion</span>
+                                        <span class="attr-val" id="assertion-fuzz">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Transduction Test Box -->
+                            <div class="trace-step">
+                                <div class="trace-step-header">
+                                    <span>Sample Transduction Test Output</span>
+                                </div>
+                                <div class="result-box-container" style="min-height: 60px; font-size: 1.15rem; background: rgba(5,5,10,0.6); margin-top: 0.25rem;">
+                                    <div id="sandbox-transduction-result" class="result-placeholder">
+                                        Compile FST to see test transduction...
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>Designed for Bramhaaa / TTS Multilingual Normalization Engine. Pair Programmed with Antigravity AI.</p>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
