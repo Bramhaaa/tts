@@ -1,0 +1,41 @@
+Metadata-Version: 2.4
+Name: indic-norm-framework
+Version: 0.1.0
+Summary: Neural-Symbolic Inductive Grammar Framework for Multilingual Text Normalization
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+Requires-Dist: pynini>=2.1.7
+Requires-Dist: pyyaml>=6.0
+Requires-Dist: jsonschema>=4.0
+Requires-Dist: fastapi>=0.116.0
+Requires-Dist: uvicorn>=0.35.0
+Provides-Extra: dev
+Requires-Dist: pytest>=7.0; extra == "dev"
+Requires-Dist: hypothesis>=6.0; extra == "dev"
+Requires-Dist: flake8>=6.0; extra == "dev"
+
+# Indic Multilingual Text Normalization Framework
+
+A Neural-Symbolic Inductive Grammar Framework for Multilingual Text Normalization Across the 22 Scheduled Indian Languages.
+
+## Setup
+Ensure you have Conda installed. Run:
+```bash
+conda activate tts_env
+```
+
+## Running Tests
+To run unit and integration tests:
+```bash
+pytest tests/
+```
+
+## Run Web UI
+Install dependencies and start the FastAPI app:
+
+```bash
+python3 -m pip install -e ".[dev]"
+python3 -m uvicorn src.web.server:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
