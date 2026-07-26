@@ -4,7 +4,9 @@ import os
 import yaml
 from typing import List, Dict, Any
 from jsonschema import validate
+# pyrefly: ignore [missing-import]
 from src.tokenizer.core_tokenizer import Token
+# pyrefly: ignore [missing-import]
 from src.classifier.context_filters import ContextualToken
 
 # The official JSON Schema contract from Page 13 of the PRD,
@@ -28,6 +30,14 @@ SIR_SCHEMA = {
         "day": { "type": "string", "pattern": "^[0-9]{1,2}$" },
         "month": { "type": "string", "pattern": "^[0-9]{1,2}$" },
         "year": { "type": "string", "pattern": "^[0-9]{4}$" },
+        "hours": {
+            "type": "string",
+            "pattern": "^[0-9]{1,2}$"
+        },
+        "minutes": {
+            "type": "string",
+            "pattern": "^[0-9]{1,2}$"
+        },
         "morphosyntax_context": {
           "type": "object",
           "properties": {
@@ -75,7 +85,7 @@ class SemanticContextClassifier:
         self.language_configs = self._load_configs()
         
         # Collect suffix mappings and symbol mappings
-        self.ordinal_suffixes = set()
+        self.ordinal_suffixes = {"st", "nd", "rd", "th"}
         self.symbol_to_currency = {}
         
         for lang, cfg in self.language_configs.items():
@@ -220,6 +230,41 @@ class SemanticContextClassifier:
                         skip_until = i + 3
                         continue
 
+            # 2d. Time across multiple split tokens (e.g., "3:15")
+            if i <= n - 3:
+                t1 = context_tokens[i].token
+                t2 = context_tokens[i + 1].token
+                t3 = context_tokens[i + 2].token
+
+                if (
+                    t1.script_type == "NUMERIC"
+                    and t1.text.isdigit()
+                    and t2.script_type == "PUNCTUATION"
+                    and t2.text == ":"
+                    and t3.script_type == "NUMERIC"
+                    and t3.text.isdigit()
+                ):
+                    hours = int(t1.text)
+                    minutes = int(t3.text)
+
+                    # Optional validation
+                    if 0 <= hours <= 23 and 0 <= minutes <= 59:
+                        entities.append(
+                            SemanticEntity(
+                                entity_class="TIME",
+                                raw_source=f"{t1.text}:{t3.text}",
+                                attributes={
+                                    "hours": str(hours),
+                                    "minutes": str(minutes),
+                                    "morphosyntax_context": {
+                                        "case_marking": "DIRECT"
+                                    },
+                                },
+                            )
+                        )
+                        skip_until = i + 3
+                        continue
+
             # 3. Single Numeric tokens
             if token.script_type == "NUMERIC":
                 raw_text = token.text
@@ -256,9 +301,11 @@ class SemanticContextClassifier:
                 if features["has_left_currency_symbol"]:
                     # Try to find symbol
                     currency_unit = "INR" # default fallback
+                    raw_symbol =""
                     for t in ct.left_context:
                         if t.text in self.symbol_to_currency:
                             currency_unit = self.symbol_to_currency[t.text]
+                            raw_symbol=t.text
                             break
                     
                     parts = raw_text.split('.')
@@ -277,7 +324,7 @@ class SemanticContextClassifier:
                         
                     entities.append(SemanticEntity(
                         entity_class="CURRENCY",
-                        raw_source=raw_text,
+                        raw_source=raw_symbol+raw_text,
                         attributes=attrs
                     ))
                     continue

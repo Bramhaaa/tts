@@ -66,11 +66,67 @@ def load_language_config(lang_code):
                 return yaml.safe_load(f) or {}
     return {}
 
-# Helper: Verbalize a single digit or full cardinal string using FST or python fallback
+# Helper: Look up a number word in a map (tries both int and str keys)
+def _lookup_cardinal_word(num: int, num_map: dict) -> str:
+    if num in num_map:
+        return str(num_map[num])
+    if str(num) in num_map:
+        return str(num_map[str(num)])
+    return None
+
+
+# Helper: Decompose a number into words using the Indian number system
+def _decompose_number(num: int, cardinals_map: dict) -> str:
+    if num < 0:
+        return str(num)
+
+    # Direct lookup (handles 0-99 and any explicitly mapped number)
+    # Skip direct lookup for scale values so decomposition adds the count prefix (e.g., "एक सौ" not just "सौ")
+    scale_values = {100, 1000, 100000, 10000000}
+    if num not in scale_values:
+        word = _lookup_cardinal_word(num, cardinals_map)
+        if word:
+            return word
+
+    if num == 0:
+        return _lookup_cardinal_word(0, cardinals_map) or "0"
+
+    # Indian scales in descending order: Crore, Lakh, Thousand, Hundred
+    scales = [10000000, 100000, 1000, 100]
+
+    parts = []
+    remaining = num
+
+    for scale in scales:
+        if remaining >= scale:
+            count = remaining // scale
+            remaining = remaining % scale
+
+            count_word = _decompose_number(count, cardinals_map)
+            scale_word = _lookup_cardinal_word(scale, cardinals_map)
+            if scale_word is None:
+                scale_word = str(scale)
+
+            parts.append(f"{count_word} {scale_word}")
+
+    if remaining > 0:
+        rem_word = _lookup_cardinal_word(remaining, cardinals_map)
+        if rem_word is None:
+            # Fallback to digit-by-digit if a specific number is missing
+            rem_word = " ".join(
+                _lookup_cardinal_word(int(d), cardinals_map) or d
+                for d in str(remaining)
+            )
+        parts.append(rem_word)
+
+    return " ".join(parts) if parts else str(num)
+
+
+# Helper: Verbalize a cardinal number using FST or Indian number decomposition fallback
 def verbalize_cardinal(text_val: str, fst: Any, lang_cfg: dict) -> str:
     if not text_val:
         return ""
-    
+
     # Try direct FST compose
     try:
         input_fst = pynini.accep(text_val)
@@ -80,19 +136,14 @@ def verbalize_cardinal(text_val: str, fst: Any, lang_cfg: dict) -> str:
             return res
     except Exception:
         pass
-        
-    # Python fallback: digit-by-digit
+
+    # Python fallback: Indian number system decomposition
     cardinals_map = lang_cfg.get("lexical_primitives", {}).get("cardinals", {})
-    words = []
-    for char in text_val:
-        if char.isdigit():
-            digit_val = int(char)
-            # Find in map
-            word = cardinals_map.get(digit_val, cardinals_map.get(str(digit_val), char))
-            words.append(str(word))
-        else:
-            words.append(char)
-    return " ".join(words)
+    cleaned = re.sub(r'[^0-9]', '', text_val)
+    if not cleaned:
+        return text_val
+
+    return _decompose_number(int(cleaned), cardinals_map)
 
 # Helper: Verbalize semantic entity
 def verbalize_entity(entity: Any, fst: Any, lang_cfg: dict) -> str:
@@ -113,12 +164,14 @@ def verbalize_entity(entity: Any, fst: Any, lang_cfg: dict) -> str:
         
     elif entity_class == "ORDINAL":
         integer_part = attrs.get("integer_part", "")
-        # Look up ordinal primitives first
         ordinals_map = lang_cfg.get("lexical_primitives", {}).get("ordinals", {})
+        
+        # Try int key first, then string key
+        num_val = int(integer_part) if integer_part.isdigit() else None
+        if num_val is not None and num_val in ordinals_map:
+            return str(ordinals_map[num_val])
         if integer_part in ordinals_map:
-            return ordinals_map[integer_part]
-        elif int(integer_part) if integer_part.isdigit() else 0 in ordinals_map:
-            return ordinals_map[int(integer_part)]
+            return str(ordinals_map[integer_part])
             
         # Fallback: verbalize number and append default suffix
         num_word = verbalize_cardinal(integer_part, fst, lang_cfg)
@@ -145,7 +198,14 @@ def verbalize_entity(entity: Any, fst: Any, lang_cfg: dict) -> str:
         if day:
             parts.append(verbalize_cardinal(day, fst, lang_cfg))
         if month:
-            parts.append(verbalize_cardinal(month, fst, lang_cfg))
+            # Look up month name from the months dictionary first
+            months_map = lang_cfg.get("lexical_primitives", {}).get("months", {})
+            month_num = int(month)
+            month_word = _lookup_cardinal_word(month_num, months_map)
+            if month_word:
+                parts.append(month_word)
+            else:
+                parts.append(verbalize_cardinal(month, fst, lang_cfg))
         if year:
             parts.append(verbalize_cardinal(year, fst, lang_cfg))
             
@@ -153,8 +213,32 @@ def verbalize_entity(entity: Any, fst: Any, lang_cfg: dict) -> str:
         
     elif entity_class == "TELEPHONE":
         integer_part = attrs.get("integer_part", "")
+        words=[]
+        for digit in integer_part:
+            words.append(verbalize_cardinal(digit,fst,lang_cfg))
         # Verbalize telephone numbers digit-by-digit
-        return verbalize_cardinal(integer_part, fst, lang_cfg)
+        return " ".join(words)
+
+    elif entity_class == "TIME":
+        hours = attrs.get("hours")
+        minutes = attrs.get("minutes")
+        time_map = lang_cfg.get("lexical_primitives", {}).get("time", {})
+        
+        h_word = verbalize_cardinal(hours, fst, lang_cfg)
+        m_word = verbalize_cardinal(minutes, fst, lang_cfg)
+    
+        hr_unit = time_map.get('hours', '')
+        min_unit = time_map.get('minutes', '')
+        
+        # Build the string dynamically, ignoring empty units
+        parts = []
+        if h_word: parts.append(h_word)
+        if hr_unit: parts.append(hr_unit)
+        if m_word: parts.append(m_word)
+        if min_unit: parts.append(min_unit)
+        
+        return " ".join(parts)
+
         
     # Return raw text if not handled
     return entity.raw_source
@@ -333,11 +417,74 @@ def api_normalize(req: NormalizeRequest):
                 skip_until = i + 3
                 matched_multi = True
                 continue
+
+                # Check for time (3 tokens: e.g., "3" + ":" + "15")
+                # Check for time (3 tokens: e.g., "3" + ":" + "15")
+        if i <= n - 3:
+            combined_text = token.text + contextual_tokens[i+1].token.text + contextual_tokens[i+2].token.text
+            if combined_text in entities_by_span and entities_by_span[combined_text].entity_class == "TIME":
+                entity = entities_by_span[combined_text]
+                verbalized = verbalize_entity(entity, fst, lang_cfg)
+                
+                # Look ahead for a redundant time suffix (e.g., "बजे")
+                tokens_to_skip = 3
+                time_map = lang_cfg.get("lexical_primitives", {}).get("time", {})
+                time_suffixes = time_map.get("suffixes", [])
+                
+                if i <= n - 4 and contextual_tokens[i+3].token.text in time_suffixes:
+                    tokens_to_skip = 4  # Swallow the suffix!
+                
+                trace.append({
+                    "raw": "".join([contextual_tokens[j].token.text for j in range(i, i+tokens_to_skip)]),
+                    "normalized": verbalized,
+                    "is_nsw": True,
+                    "entity_class": entity.entity_class,
+                    "attributes": entity.attributes,
+                    "features": ct.features,
+                    "tokens_involved": [contextual_tokens[j].token.to_dict() for j in range(i, i+tokens_to_skip)]
+                })
+                normalized_segments.append(verbalized)
+                skip_until = i + tokens_to_skip
+                matched_multi = True
+                continue
+
+
                 
         # Check for ordinal (2 tokens: e.g., "5" + "वां")
         if i <= n - 2:
             combined_text = token.text + contextual_tokens[i+1].token.text
             if combined_text in entities_by_span and entities_by_span[combined_text].entity_class == "ORDINAL":
+                entity = entities_by_span[combined_text]
+                verbalized = verbalize_entity(entity, fst, lang_cfg)
+                
+                trace.append({
+                    "raw": combined_text,
+                    "normalized": verbalized,
+                    "is_nsw": True,
+                    "entity_class": entity.entity_class,
+                    "attributes": entity.attributes,
+                    "features": ct.features,
+                    "tokens_involved": [contextual_tokens[i].token.to_dict(), contextual_tokens[i+1].token.to_dict()]
+                })
+                normalized_segments.append(verbalized)
+                skip_until = i + 2
+                matched_multi = True
+                continue
+
+        # Check for ordinal (2 tokens: e.g., "5" + "वां")
+        if i <= n - 2:
+            combined_text = token.text + contextual_tokens[i+1].token.text
+            if combined_text in entities_by_span and entities_by_span[combined_text].entity_class == "ORDINAL":
+                # ... existing ordinal logic ...
+                normalized_segments.append(verbalized)
+                skip_until = i + 2
+                matched_multi = True
+                continue
+
+        # Check for currency (2 tokens: e.g., "₹" + "500")
+        if i <= n - 2:
+            combined_text = token.text + contextual_tokens[i+1].token.text
+            if combined_text in entities_by_span and entities_by_span[combined_text].entity_class == "CURRENCY":
                 entity = entities_by_span[combined_text]
                 verbalized = verbalize_entity(entity, fst, lang_cfg)
                 
