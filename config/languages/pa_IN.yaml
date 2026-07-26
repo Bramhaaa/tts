@@ -1,32 +1,95 @@
-language_code: pa
-country_code: IN
-associated_script: GURMUKHI
-unicode_range: 0A00-0A7F
+language_code: "pa"
+country_code: "IN"
+associated_script: "GURMUKHI"
+unicode_range: "0A00-0A7F"
+
 lexical_primitives:
   cardinals:
-    0: ਸਿਫ਼ਰ
-    1: ਇੱਕ
-    2: ਦੋ
-    3: ਤਿੰਨ
-    4: ਚਾਰ
-    5: ਪੰਜ
-    6: ਛੇ
-    7: ਸੱਤ
-    8: ਅੱਠ
-    9: ਨੌ
+    0: "ਸਿਫ਼ਰ"
+    1: "ਇੱਕ"
+    2: "ਦੋ"
+    3: "ਤਿੰਨ"
+    4: "ਚਾਰ"
+    5: "ਪੰਜ"
+    6: "ਛੇ"
+    7: "ਸੱਤ"
+    8: "ਅੱਠ"
+    9: "ਨੌ"
+    10: "ਦਸ"
+    11: "ਗਿਆਰ੍ਹ"
+    12: "ਬਾਰਾਂ"
+    13: "ਤੇਰਾਂ"
+    14: "ਚੌਦਾਂ"
+    15: "ਪੰਦਰਾਂ"
+    16: "ਸੋਲ੍ਹ"
+    17: "ਸਤਰਾਂ"
+    18: "ਅਠਾਰਾਂ"
+    19: "ਉਨ੍ਹੀ"
+    20: "ਵੀਹ"
+    30: "ਤੀਹ"
+    40: "ਚਾਲੀ"
+    50: "ਪਚਾਸ"
+    60: "ਸਾਠ"
+    70: "ਸੱਤਰ"
+    80: "ਅਸੀ"
+    90: "ਨਬੇ"
+    100: "ਸੌ"
+    1000: "ਹਜ਼ਾਰ"
+    100000: "ਲੱਖ"
+    10000000: "ਕਰੋੜ"
+
   ordinals:
-    1: ਪਹਿਲਾ
-    2: ਦੂਜਾ
-    3: ਤੀਜਾ
-    4: ਚੌਥਾ
-    default_suffix: ਵਾਂ
+    1: "ਪਹਿਲਾ"
+    2: "ਦੂਜਾ"
+    3: "ਤੀਜਾ"
+    4: "ਚੌਥਾ"
+    5: "ਪੰਜਵਾਂ"
+    6: "ਛਟਾ"
+    default_suffix: "ਵਾਂ"
+
   currency:
-    INR: ਰੁਪਏ
-    USD: ਡਾਲਰ
+    INR: "ਰੁਪਏ"
+    USD: "ਡਾਲਰ"
+
   symbol_map:
-    ₹: INR
-    $: USD
+    "₹": "INR"
+    "$": "USD"
+
+  months:
+    1: "ਜਨਵਰੀ"
+    2: "ਫਰਵਰੀ"
+    3: "ਮਾਰਚ"
+    4: "ਅਪ੍ਰੈਲ"
+    5: "ਮਈ"
+    6: "ਜੂਨ"
+    7: "ਜੁਲਾਈ"
+    8: "ਅਗਸਤ"
+    9: "ਸਤੰਬਰ"
+    10: "ਅਕਤੂਬਰ"
+    11: "ਨਵੰਬਰ"
+    12: "ਦਸੰਬਰ"
+
+  time:
+    hours: "ਵਜੇ"
+    minutes: "ਮਿੰਟ"
+    am: "ਪੂਰਵਾਹਨ"
+    pm: "ਅਪਰਾਹਨ"
+
+  units:
+    "kg": "ਕਿਲੋਗ੍ਰਾਮ"
+    "km": "ਕਿਲੋਮੀਟਰ"
+    "cm": "ਸੈੰਟੀਮੀਟਰ"
+    "ml": "ਮਿਲੀਲੀਟਰ"
+    "l": "ਲੀਟਰ"
+    "m": "ਮੀਟਰ"
+    "g": "ਗ੍ਰਾਮ"
+
 morphosyntax_paradigms:
-  oblique_case_trigger_tokens: []
+  oblique_case_trigger_tokens:
+    - "के"
+    - "में"
+    - "से"
+    - "पर"
+    - "को"
   rules:
-    apply_oblique_plural_nasalization: false
+    apply_oblique_plural_nasalization: true

@@ -1,32 +1,95 @@
-language_code: ur
-country_code: IN
-associated_script: ARABIC
-unicode_range: 0600-06FF
+language_code: "ur"
+country_code: "IN"
+associated_script: "ARABIC"
+unicode_range: "0600-06FF"
+
 lexical_primitives:
   cardinals:
-    0: صفر
-    1: ایک
-    2: دو
-    3: تین
-    4: چار
-    5: پانچ
-    6: چھ
-    7: سات
-    8: آٹھ
-    9: نو
+    0: "صفر"
+    1: "ایک"
+    2: "دو"
+    3: "تین"
+    4: "چار"
+    5: "پانچ"
+    6: "چھ"
+    7: "سات"
+    8: "آٹھ"
+    9: "نو"
+    10: "دس"
+    11: "گیارہ"
+    12: "بارہ"
+    13: "تیرہ"
+    14: "چودہ"
+    15: "پندرہ"
+    16: "سولہ"
+    17: "سترہ"
+    18: "اٹھارہ"
+    19: "انیس"
+    20: "بیس"
+    30: "تیس"
+    40: "چالیس"
+    50: "پچاس"
+    60: "ساٹھ"
+    70: "ستر"
+    80: "اسی"
+    90: "نوبی"
+    100: "سو"
+    1000: "ہزار"
+    100000: "لاکھ"
+    10000000: "کروڑ"
+
   ordinals:
-    1: پہلا
-    2: دوسرا
-    3: تیسرا
-    4: چوتھا
-    default_suffix: واں
+    1: "پہلا"
+    2: "دوسرا"
+    3: "تیسرا"
+    4: "چوتھا"
+    5: "پانچواں"
+    6: "چھٹا"
+    default_suffix: "واں"
+
   currency:
-    INR: روپے
-    USD: ڈالر
+    INR: "روپے"
+    USD: "ڈالر"
+
   symbol_map:
-    ₹: INR
-    $: USD
+    "₹": "INR"
+    "$": "USD"
+
+  months:
+    1: "جنوری"
+    2: "فروری"
+    3: "مارچ"
+    4: "اپریل"
+    5: "مئی"
+    6: "جون"
+    7: "جولائی"
+    8: "اگست"
+    9: "ستمبر"
+    10: "اکتوبر"
+    11: "نومبر"
+    12: "دسمبر"
+
+  time:
+    hours: "گھنٹے"
+    minutes: "منٹ"
+    am: "صبح"
+    pm: "شام"
+
+  units:
+    "kg": "کلوگرام"
+    "km": "کلومیٹر"
+    "cm": "سینٹی میٹر"
+    "ml": "ملی لیٹر"
+    "l": "لیٹر"
+    "m": "میٹر"
+    "g": "گرام"
+
 morphosyntax_paradigms:
-  oblique_case_trigger_tokens: []
+  oblique_case_trigger_tokens:
+    - "کے"
+    - "میں"
+    - "سے"
+    - "پر"
+    - "کو"
   rules:
-    apply_oblique_plural_nasalization: false
+    apply_oblique_plural_nasalization: true
