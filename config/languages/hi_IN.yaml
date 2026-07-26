@@ -1,5 +1,6 @@
-# Language Asset Configuration: Hindi (hi-IN)
-language_code: "hi"
+# Language Asset Configuration: Gujarati (gu-IN)
+
+language_code: "gu"
 country_code: "IN"
 associated_script: "DEVANAGARI"
 unicode_range: "0900-097F"
@@ -159,11 +160,7 @@ lexical_primitives:
     "g": "ग्राम"
 
 morphosyntax_paradigms:
-  oblique_case_trigger_tokens:
-    - "के"
-    - "में"
-    - "से"
-    - "पर"
-    - "को"
+  oblique_case_trigger_tokens: []
+
   rules:
-    apply_oblique_plural_nasalization: true
+    apply_oblique_plural_nasalization: false
