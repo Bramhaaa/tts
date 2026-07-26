@@ -1,32 +1,95 @@
-language_code: sat
-country_code: IN
-associated_script: OL_CHIKI
-unicode_range: 1C50-1C7F
+language_code: "sat"
+country_code: "IN"
+associated_script: "OL_CHIKI"
+unicode_range: "1C50-1C7F"
+
 lexical_primitives:
   cardinals:
-    0: ᱥᱩᱱ
-    1: ᱢᱤᱫ
-    2: ᱵᱟᱨ
-    3: ᱯᱮ
-    4: ᱯᱩᱱ
-    5: ᱢᱚᱬᱮ
-    6: ᱛᱩᱨᱩᱭ
-    7: ᱮᱭᱟᱭ
-    8: ᱤᱨᱟᱹᱞ
-    9: ᱟᱨᱮ
+    0: "ᱥᱩᱱ"
+    1: "ᱢᱤᱫ"
+    2: "ᱵᱟᱨ"
+    3: "ᱯᱮ"
+    4: "ᱯᱩᱱ"
+    5: "ᱢᱚᱬᱮ"
+    6: "ᱛᱩᱨᱩᱭ"
+    7: "ᱮᱭᱟᱭ"
+    8: "ᱤᱨᱟᱹᱞ"
+    9: "ᱟᱨᱮ"
+    10: "ᱢᱤᱫᱟᱜ"
+    11: "ᱢᱤᱫᱟᱜ ᱢᱤᱫ"
+    12: "ᱵᱟᱨᱟᱜ"
+    13: "ᱯᱮᱭᱟᱜ"
+    14: "ᱯᱩᱱᱟᱜ"
+    15: "ᱢᱚᱬᱮᱟᱜ"
+    16: "ᱛᱩᱨᱩᱭᱟᱜ"
+    17: "ᱮᱭᱟᱭᱟᱜ"
+    18: "ᱤᱨᱟᱹᱞᱟᱜ"
+    19: "ᱟᱨᱮᱟᱜ"
+    20: "ᱵᱟᱨᱟᱜ ᱢᱤᱫ"
+    30: "ᱯᱮᱭᱟᱜ"
+    40: "ᱯᱩᱱᱟᱜ"
+    50: "ᱢᱚᱬᱮᱟᱜ"
+    60: "ᱛᱩᱨᱩᱭᱟᱜ"
+    70: "ᱮᱭᱟᱭᱟᱜ"
+    80: "ᱤᱨᱟᱹᱞᱟᱜ"
+    90: "ᱟᱨᱮᱟᱜ"
+    100: "ᱥᱚᱫᱚ"
+    1000: "ᱥᱟᱛᱚ"
+    100000: "ᱥᱟᱛᱚ ᱢᱤᱫ"
+    10000000: "ᱥᱩᱱᱟᱜ"
+
   ordinals:
-    1: ᱢᱤᱫᱟᱜ
-    2: ᱵᱟᱨᱟᱜ
-    3: ᱯᱮᱭᱟᱜ
-    4: ᱯᱩᱱᱟᱜ
-    default_suffix: ᱟᱜ
+    1: "ᱢᱤᱫᱟᱜ"
+    2: "ᱵᱟᱨᱟᱜ"
+    3: "ᱯᱮᱭᱟᱜ"
+    4: "ᱯᱩᱱᱟᱜ"
+    5: "ᱢᱚᱬᱮᱟᱜ"
+    6: "ᱛᱩᱨᱩᱭᱟᱜ"
+    default_suffix: "ᱟᱜ"
+
   currency:
-    INR: ᱴᱟᱠᱟ
-    USD: ডলার
+    INR: "ᱴᱟᱠᱟ"
+    USD: "USD"
+
   symbol_map:
-    ₹: INR
-    $: USD
+    "₹": "INR"
+    "$": "USD"
+
+  months:
+    1: "ଜାନୁଆରୀ"
+    2: "ଫେବୂଆରୀ"
+    3: "ମାର୍ଚ୍ଚ"
+    4: "ଏପ୍ରିଲ"
+    5: "ମେ"
+    6: "ଜୁନ"
+    7: "ଜୁଲାଇ"
+    8: "ଅଗଷ୍ଟ"
+    9: "ସେପ୍ଟେମ୍ବର"
+    10: "ଅକ୍ଟୋବର"
+    11: "ନଭେମ୍ବର"
+    12: "ଡିସେମ୍ବର"
+
+  time:
+    hours: "ଟା"
+    minutes: "ମିନିଟ୍"
+    am: "ସକାଳ"
+    pm: "ସନ୍ଧ୍ୟା"
+
+  units:
+    "kg": "କିଲୋଗ୍ରାମ୍"
+    "km": "କିଲୋମିଟର୍"
+    "cm": "ସେଣ୍ଟିମିଟର୍"
+    "ml": "ମିଲିଲିଟର୍"
+    "l": "ଲିଟର୍"
+    "m": "ମିଟର୍"
+    "g": "ଗ୍ରାମ୍"
+
 morphosyntax_paradigms:
-  oblique_case_trigger_tokens: []
+  oblique_case_trigger_tokens:
+    - "के"
+    - "में"
+    - "से"
+    - "पर"
+    - "को"
   rules:
-    apply_oblique_plural_nasalization: false
+    apply_oblique_plural_nasalization: true

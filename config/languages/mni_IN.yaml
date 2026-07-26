@@ -1,32 +1,96 @@
-language_code: mni
-country_code: IN
-associated_script: MEITEI_MAYEK
-unicode_range: ABC0-ABFFꫠ-꫶
+# Language Asset Configuration: Manipuri (mni-IN)
+language_code: "mni"
+country_code: "IN"
+associated_script: "UNKNOWN"
+unicode_range: ""
+
 lexical_primitives:
   cardinals:
-    0: ꯑꯃꯨꯗꯤ
-    1: ꯑꯃꯥ
-    2: ꯑꯅꯤ
-    3: ꯑꯍꯨꯝ
-    4: ꯃꯔꯤ
-    5: ꯃꯉꯥ
-    6: ꯇꯔꯨꯛ
-    7: ꯇꯔꯦ็ต
-    8: ꯅꯤꯄꯥꯜ
-    9: ꯃꯥꯄꯜ
+    0: "ꯑꯃꯨꯗꯤ"
+    1: "ꯑꯃꯥ"
+    2: "ꯑꯅꯤ"
+    3: "ꯑꯍꯨꯝ"
+    4: "ꯃꯔꯤ"
+    5: "ꯃꯉꯥ"
+    6: "ꯇꯔꯨꯛ"
+    7: "ꯇꯔꯦꯠ"
+    8: "ꯅꯤꯄꯥꯜ"
+    9: "ꯃꯥꯄꯜ"
+    10: "ꯅꯍ"
+    11: "ꯑꯃꯥꯒꯨꯝ"
+    12: "ꯑꯍꯨꯝꯂꯥ"
+    13: "ꯏꯍꯨꯝ"
+    14: "ꯃꯔꯤꯇꯥ"
+    15: "ꯃꯉꯥꯒꯅ"
+    16: "ꯇꯔꯨꯛꯁ"
+    17: "ꯇꯔꯦꯠꯁ"
+    18: "ꯅꯤꯄꯥꯜꯁ"
+    19: "ꯃꯥꯄꯜꯁ"
+    20: "ꯁꯔꯨ"
+    30: "ꯑꯃꯥꯇꯨꯞ"
+    40: "ꯑꯃꯨꯗꯤ"
+    50: "ꯁꯝꯂꯥ"
+    60: "ꯆꯧꯔ"
+    70: "ꯆꯧꯔꯛ"
+    80: "ꯑꯍꯨꯝ"
+    90: "ꯌꯣꯕ"
+    100: "ꯃꯐꯥ"
+    1000: "ꯁꯨꯗꯥ"
+    100000: "ꯑꯋꯥꯡ"
+    10000000: "ꯏꯅꯥ"
+
   ordinals:
-    1: ꯑꯍꯥꯅꯕꯥ
-    2: ꯑꯅꯤꯁꯨꯕꯥ
-    3: ꯑꯍꯨꯝꯁꯨꯕꯥ
-    4: ꯃꯔꯤꯁꯨꯕꯥ
-    default_suffix: ꯁꯨꯕꯥ
+    1: "ꯑꯍꯥꯅꯕꯥ"
+    2: "ꯑꯅꯤꯁꯨꯕꯥ"
+    3: "ꯑꯍꯨꯝꯁꯨꯕꯥ"
+    4: "ꯃꯔꯤꯁꯨꯕꯥ"
+    5: "ꯃꯉꯥꯁꯨꯕꯥ"
+    6: "ꯇꯔꯨꯛꯁꯨꯕꯥ"
+    default_suffix: "ꯁꯨꯕꯥ"
+
   currency:
-    INR: লুপা
-    USD: ডলার
+    INR: "रुपये"
+    USD: "डॉलर"
+
   symbol_map:
-    ₹: INR
-    $: USD
+    "₹": "INR"
+    "$": "USD"
+
+  months:
+    1: "জানুয়ারি"
+    2: "ফেব্রুয়ারি"
+    3: "মার্চ"
+    4: "এপ্রিল"
+    5: "মে"
+    6: "জুন"
+    7: "জুলাই"
+    8: "আগস্ট"
+    9: "সেপ্টেম্বর"
+    10: "অক্টোবর"
+    11: "নভেম্বর"
+    12: "ডিসেম্বর"
+
+  time:
+    hours: "ঘণ্টা"
+    minutes: "মিনিট"
+    am: "পুৱা"
+    pm: "বেলা"
+
+  units:
+    "kg": "কিলোগ্রাম"
+    "km": "কিলোমিটার"
+    "cm": "সেন্টিমিটার"
+    "ml": "মিলিলিটার"
+    "l": "লিটার"
+    "m": "মিটার"
+    "g": "গ্রাম"
+
 morphosyntax_paradigms:
-  oblique_case_trigger_tokens: []
+  oblique_case_trigger_tokens:
+    - "के"
+    - "में"
+    - "से"
+    - "पर"
+    - "को"
   rules:
-    apply_oblique_plural_nasalization: false
+    apply_oblique_plural_nasalization: true

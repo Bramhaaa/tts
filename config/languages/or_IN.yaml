@@ -1,32 +1,95 @@
-language_code: or
-country_code: IN
-associated_script: ODIA
-unicode_range: 0B00-0B7F
+language_code: "or"
+country_code: "IN"
+associated_script: "ODIA"
+unicode_range: "0B00-0B7F"
+
 lexical_primitives:
   cardinals:
-    0: ଶୂନ୍ୟ
-    1: ଏକ
-    2: ଦୁଇ
-    3: ତିନି
-    4: ଚାରି
-    5: ପାଞ୍ଚ
-    6: ଛଅ
-    7: ସାତ
-    8: ଆଠ
-    9: ନଅ
+    0: "ଶୂନ୍ୟ"
+    1: "ଏକ"
+    2: "ଦୁଇ"
+    3: "ତିନି"
+    4: "ଚାରି"
+    5: "ପାଞ୍ଚ"
+    6: "ଛଅ"
+    7: "ସାତ"
+    8: "ଆଠ"
+    9: "ନଅ"
+    10: "ଦଶ"
+    11: "ଏଗାରୋ"
+    12: "ବାରୋ"
+    13: "ତେରୋ"
+    14: "ଚୋଦଦ"
+    15: "ପନ୍ଦରୋ"
+    16: "ଷୋଲୋ"
+    17: "ସତରୋ"
+    18: "ଅଠାରୋ"
+    19: "ଉଣିଶ"
+    20: "କୋଡି"
+    30: "ତ୍ରିଶ"
+    40: "ଚାଳିସ"
+    50: "ପଚାଶ"
+    60: "ଷାଟ"
+    70: "ସତ୍ତର"
+    80: "ଆଶୀ"
+    90: "ନବ୍ବେ"
+    100: "ଏକଶ"
+    1000: "ଏକ ହଜାର"
+    100000: "ଏକ ଲକ"
+    10000000: "ଏକ ରୁପି"
+
   ordinals:
-    1: ପ୍ରଥମ
-    2: ଦ୍ୱିତୀୟ
-    3: ତୃତୀୟ
-    4: ଚତୁର୍ଥ
-    default_suffix: ତମ
+    1: "ପ୍ରଥମ"
+    2: "ଦ୍ୱିତୀୟ"
+    3: "ତୃତୀୟ"
+    4: "ଚତୁର୍ଥ"
+    5: "ପଞ୍ଚମ"
+    6: "ଷଷ୍ଠ"
+    default_suffix: "ତମ"
+
   currency:
-    INR: ଟଙ୍କା
-    USD: ଡଲାର
+    INR: "ଟଙ୍କା"
+    USD: "ଡଲାର"
+
   symbol_map:
-    ₹: INR
-    $: USD
+    "₹": "INR"
+    "$": "USD"
+
+  months:
+    1: "ଜାନୁଆରୀ"
+    2: "ଫେବୂଆରୀ"
+    3: "ମାର୍ଚ୍ଚ"
+    4: "ଏପ୍ରିଲ"
+    5: "ମେ"
+    6: "ଜୁନ"
+    7: "ଜୁଲାଇ"
+    8: "ଅଗଷ୍ଟ"
+    9: "ସେପ୍ଟେମ୍ବର"
+    10: "ଅକ୍ଟୋବର"
+    11: "ନଭେମ୍ବର"
+    12: "ଡିସେମ୍ବର"
+
+  time:
+    hours: "ବେଳ"
+    minutes: "ମିନିଟ୍"
+    am: "ପୂର୍ବାହ୍ନ"
+    pm: "ଅପରାହ୍ନ"
+
+  units:
+    "kg": "କିଲୋଗ୍ରାମ୍"
+    "km": "କିଲୋମିଟର୍"
+    "cm": "ସେଣ୍ଟିମିଟର୍"
+    "ml": "ମିଲିଲିଟର୍"
+    "l": "ଲିଟର୍"
+    "m": "ମିଟର୍"
+    "g": "ଗ୍ରାମ୍"
+
 morphosyntax_paradigms:
-  oblique_case_trigger_tokens: []
+  oblique_case_trigger_tokens:
+    - "के"
+    - "में"
+    - "से"
+    - "पर"
+    - "को"
   rules:
-    apply_oblique_plural_nasalization: false
+    apply_oblique_plural_nasalization: true
