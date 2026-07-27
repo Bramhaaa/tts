@@ -28,7 +28,8 @@ class MultiScriptTokenizer:
         self.patterns = [
             ("URL", r'https?://[a-zA-Z0-9\-._~:/?#\[\]@!$&\'()*+,;=]+'),
             ("HYPHENATED", r'\w+(?:-\w+)+'),
-            ("NUMERIC", r'[0-9\u0966-\u096F\u0BE6-\u0BEF\u09E6-\u09EF]+(?:[.,][0-9\u0966-\u096F\u0BE6-\u0BEF\u09E6-\u09EF]+)*'),
+            ("NUMERIC", r'[0-9\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u0BE6-\u0BEF\u09E6-\u09EF]+(?:[.,\u066B\u066C][0-9\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u0BE6-\u0BEF\u09E6-\u09EF]+)*'),
+            ("PUNCTUATION", r"[.,\/#!$%\^&\*;:{}=\-_`~()?\u0964\u0965\u060C\u061B\u061F'\"«»]"),
             ("DEVANAGARI", r'[\u0900-\u097F\uA8E0-\uA8FF\U00011B00-\U00011B5F]+'),
             ("BENGALI", r'[\u0980-\u09FF]+'),
             ("TAMIL", r'[\u0B80-\u0BFF]+'),
@@ -40,8 +41,8 @@ class MultiScriptTokenizer:
             ("MALAYALAM", r'[\u0D00-\u0D7F]+'),
             ("OL_CHIKI", r'[\u1C50-\u1C7F]+'),
             ("MEITEI_MAYEK", r'[\uABC0-\uABFF\uAAE0-\uAAF6]+'),
+            ("ARABIC", r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+'),
             ("LATIN", r'[a-zA-Z]+'),
-            ("PUNCTUATION", r'[.,\/#!$%\^&\*;:{}=\-_`~()?' + r'\'\"]')
         ]
         self.compiled_patterns = [(name, re.compile(pat)) for name, pat in self.patterns]
 

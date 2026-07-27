@@ -121,3 +121,30 @@ def test_telephone_classification():
     
     sir = SIRTransformer.transform_to_sir(entities)
     assert len(sir.entities) == 1
+
+
+def test_unicode_digit_normalization():
+    tokenizer = MultiScriptTokenizer()
+    transducer = ContextAnalysisTransducer()
+    classifier = SemanticContextClassifier()
+
+    # Devanagari digits should be normalized to ASCII in SIR output.
+    tokens = tokenizer.tokenize("२९-०६-२०२६")
+    contextual_tokens = transducer.analyze_context(tokens)
+    entities = classifier.classify_semantics(contextual_tokens)
+
+    assert len(entities) == 1
+    assert entities[0].entity_class == "DATE"
+    assert entities[0].attributes["day"] == "29"
+    assert entities[0].attributes["month"] == "6"
+    assert entities[0].attributes["year"] == "2026"
+
+    # Arabic-Indic digits should also normalize cleanly.
+    tokens_time = tokenizer.tokenize("٣:١٥")
+    contextual_tokens_time = transducer.analyze_context(tokens_time)
+    entities_time = classifier.classify_semantics(contextual_tokens_time)
+
+    assert len(entities_time) == 1
+    assert entities_time[0].entity_class == "TIME"
+    assert entities_time[0].attributes["hours"] == "3"
+    assert entities_time[0].attributes["minutes"] == "15"

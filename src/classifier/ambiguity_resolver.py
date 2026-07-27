@@ -1,6 +1,7 @@
 import re
 import json
 import os
+import unicodedata
 import yaml
 from typing import List, Dict, Any
 from jsonschema import validate
@@ -101,6 +102,32 @@ class SemanticContextClassifier:
             for sym, cur in lex.get("symbol_map", {}).items():
                 self.symbol_to_currency[sym.strip()] = cur.strip()
 
+    @staticmethod
+    def _normalize_numeric_text(text: str) -> str:
+        normalized_chars = []
+        for char in text:
+            if char == "\u066B":
+                normalized_chars.append(".")
+                continue
+            if char == "\u066C":
+                normalized_chars.append(",")
+                continue
+            if char.isdigit():
+                try:
+                    normalized_chars.append(str(unicodedata.digit(char)))
+                except (TypeError, ValueError):
+                    try:
+                        normalized_chars.append(str(int(char)))
+                    except (TypeError, ValueError):
+                        normalized_chars.append(char)
+            else:
+                normalized_chars.append(char)
+        return "".join(normalized_chars)
+
+    @staticmethod
+    def _digits_only(text: str) -> str:
+        return re.sub(r"[^0-9]", "", SemanticContextClassifier._normalize_numeric_text(text))
+
     def _load_configs(self) -> Dict[str, Any]:
         configs = {}
         lang_dir = os.path.join(self.config_dir, "languages")
@@ -138,7 +165,8 @@ class SemanticContextClassifier:
             # 2. Date checks
             # 2a. Date formatted inside a single HYPHENATED or NUMERIC token (e.g., "29-06-2026" or "12-05")
             if token.script_type in ["HYPHENATED", "NUMERIC"]:
-                date_match = re.match(r'^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$', token.text)
+                normalized_token_text = self._normalize_numeric_text(token.text)
+                date_match = re.match(r'^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$', normalized_token_text)
                 if date_match:
                     day, month, year = date_match.groups()
                     entities.append(SemanticEntity(
@@ -147,7 +175,7 @@ class SemanticContextClassifier:
                         attributes={
                             "day": str(int(day)),
                             "month": str(int(month)),
-                            "year": year,
+                            "year": str(int(year)),
                             "morphosyntax_context": {
                                 "case_marking": "DIRECT"
                             }
@@ -155,7 +183,7 @@ class SemanticContextClassifier:
                     ))
                     continue
                     
-                date_short_match = re.match(r'^(\d{1,2})[-/](\d{1,2})$', token.text)
+                date_short_match = re.match(r'^(\d{1,2})[-/](\d{1,2})$', normalized_token_text)
                 if date_short_match:
                     day, month = date_short_match.groups()
                     val1 = int(day)
@@ -181,20 +209,23 @@ class SemanticContextClassifier:
                 t3 = context_tokens[i+2].token
                 t4 = context_tokens[i+3].token
                 t5 = context_tokens[i+4].token
+                t1_text = self._normalize_numeric_text(t1.text)
+                t3_text = self._normalize_numeric_text(t3.text)
+                t5_text = self._normalize_numeric_text(t5.text)
                 
-                if (t1.script_type == "NUMERIC" and t1.text.isdigit() and len(t1.text) <= 2 and
+                if (t1.script_type == "NUMERIC" and t1_text.isdigit() and len(t1_text) <= 2 and
                     t2.script_type == "PUNCTUATION" and t2.text in ["-", "/"] and
-                    t3.script_type == "NUMERIC" and t3.text.isdigit() and len(t3.text) <= 2 and
+                    t3.script_type == "NUMERIC" and t3_text.isdigit() and len(t3_text) <= 2 and
                     t4.script_type == "PUNCTUATION" and t4.text in ["-", "/"] and
-                    t5.script_type == "NUMERIC" and t5.text.isdigit() and len(t5.text) == 4):
+                    t5.script_type == "NUMERIC" and t5_text.isdigit() and len(t5_text) == 4):
                     
                     entities.append(SemanticEntity(
                         entity_class="DATE",
                         raw_source=f"{t1.text}{t2.text}{t3.text}{t4.text}{t5.text}",
                         attributes={
-                            "day": str(int(t1.text)),
-                            "month": str(int(t3.text)),
-                            "year": t5.text,
+                            "day": str(int(t1_text)),
+                            "month": str(int(t3_text)),
+                            "year": str(int(t5_text)),
                             "morphosyntax_context": {
                                 "case_marking": "DIRECT"
                             }
@@ -208,13 +239,15 @@ class SemanticContextClassifier:
                 t1 = context_tokens[i].token
                 t2 = context_tokens[i+1].token
                 t3 = context_tokens[i+2].token
+                t1_text = self._normalize_numeric_text(t1.text)
+                t3_text = self._normalize_numeric_text(t3.text)
                 
-                if (t1.script_type == "NUMERIC" and t1.text.isdigit() and len(t1.text) <= 2 and
+                if (t1.script_type == "NUMERIC" and t1_text.isdigit() and len(t1_text) <= 2 and
                     t2.script_type == "PUNCTUATION" and t2.text in ["-", "/"] and
-                    t3.script_type == "NUMERIC" and t3.text.isdigit() and len(t3.text) <= 2):
+                    t3.script_type == "NUMERIC" and t3_text.isdigit() and len(t3_text) <= 2):
                     
-                    val1 = int(t1.text)
-                    val2 = int(t3.text)
+                    val1 = int(t1_text)
+                    val2 = int(t3_text)
                     if (1 <= val1 <= 31) and (1 <= val2 <= 12):
                         entities.append(SemanticEntity(
                             entity_class="DATE",
@@ -235,17 +268,19 @@ class SemanticContextClassifier:
                 t1 = context_tokens[i].token
                 t2 = context_tokens[i + 1].token
                 t3 = context_tokens[i + 2].token
+                t1_text = self._normalize_numeric_text(t1.text)
+                t3_text = self._normalize_numeric_text(t3.text)
 
                 if (
                     t1.script_type == "NUMERIC"
-                    and t1.text.isdigit()
+                    and t1_text.isdigit()
                     and t2.script_type == "PUNCTUATION"
                     and t2.text == ":"
                     and t3.script_type == "NUMERIC"
-                    and t3.text.isdigit()
+                    and t3_text.isdigit()
                 ):
-                    hours = int(t1.text)
-                    minutes = int(t3.text)
+                    hours = int(t1_text)
+                    minutes = int(t3_text)
 
                     # Optional validation
                     if 0 <= hours <= 23 and 0 <= minutes <= 59:
@@ -268,6 +303,7 @@ class SemanticContextClassifier:
             # 3. Single Numeric tokens
             if token.script_type == "NUMERIC":
                 raw_text = token.text
+                normalized_raw_text = self._normalize_numeric_text(raw_text)
                 
                 # Check for ordinal suffix following this numeric token (e.g., "5" + "वां")
                 is_ordinal = False
@@ -284,7 +320,7 @@ class SemanticContextClassifier:
                 
                 # 3a. Ordinal Entity
                 if is_ordinal:
-                    integer_part = re.sub(r'[^0-9]', '', raw_text)
+                    integer_part = self._digits_only(raw_text)
                     entities.append(SemanticEntity(
                         entity_class="ORDINAL",
                         raw_source=ordinal_raw,
@@ -308,7 +344,7 @@ class SemanticContextClassifier:
                             raw_symbol=t.text
                             break
                     
-                    parts = raw_text.split('.')
+                    parts = normalized_raw_text.split('.')
                     integer_part = re.sub(r'[^0-9]', '', parts[0])
                     fractional_part = re.sub(r'[^0-9]', '', parts[1]) if len(parts) > 1 else None
                     
@@ -331,7 +367,7 @@ class SemanticContextClassifier:
                 
                 # 3c. Date Year Entity (Ambiguity resolution like "2026")
                 is_year_ambiguity = False
-                if len(raw_text) == 4 and raw_text.isdigit() and (1000 <= int(raw_text) <= 2999):
+                if len(normalized_raw_text) == 4 and normalized_raw_text.isdigit() and (1000 <= int(normalized_raw_text) <= 2999):
                     if features["has_right_postposition"] or features["is_surrounded_by_punctuation"]:
                         is_year_ambiguity = True
                     else:
@@ -344,7 +380,7 @@ class SemanticContextClassifier:
                         entity_class="DATE",
                         raw_source=raw_text,
                         attributes={
-                            "year": raw_text,
+                            "year": normalized_raw_text,
                             "morphosyntax_context": {
                                 "case_marking": case_marking
                             }
@@ -353,7 +389,7 @@ class SemanticContextClassifier:
                     continue
 
                 # 3d. Telephone Entity
-                cleaned_numeric = re.sub(r'[^0-9]', '', raw_text)
+                cleaned_numeric = re.sub(r'[^0-9]', '', normalized_raw_text)
                 if len(cleaned_numeric) == 10:
                     entities.append(SemanticEntity(
                         entity_class="TELEPHONE",
@@ -368,7 +404,7 @@ class SemanticContextClassifier:
                     continue
 
                 # 3e. Standard Cardinal Entity
-                parts = raw_text.split('.')
+                parts = normalized_raw_text.split('.')
                 integer_part = re.sub(r'[^0-9]', '', parts[0])
                 fractional_part = re.sub(r'[^0-9]', '', parts[1]) if len(parts) > 1 else None
                 

@@ -75,3 +75,17 @@ def test_tamil_and_bengali_scripts():
     assert tokens[0].script_type == "TAMIL"
     assert tokens[1].text == "এক"
     assert tokens[1].script_type == "BENGALI"
+
+
+def test_arabic_script_and_digits():
+    tokenizer = MultiScriptTokenizer()
+    text = "اردو ١٢٣؟"
+    tokens = tokenizer.tokenize(text)
+
+    assert len(tokens) == 3
+    assert tokens[0].text == "اردو"
+    assert tokens[0].script_type == "ARABIC"
+    assert tokens[1].text == "١٢٣"
+    assert tokens[1].script_type == "NUMERIC"
+    assert tokens[2].text == "؟"
+    assert tokens[2].script_type == "PUNCTUATION"
