@@ -1,6 +1,6 @@
-# Language Asset Configuration: Gujarati (gu-IN)
+# Language Asset Configuration: Hindi (hi-IN)
 
-language_code: "gu"
+language_code: "hi"
 country_code: "IN"
 associated_script: "DEVANAGARI"
 unicode_range: "0900-097F"
