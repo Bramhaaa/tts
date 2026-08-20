@@ -1,35 +1,33 @@
 import subprocess
 import re
+import shutil
+import json
 
 class LLMInductionClient:
     def __init__(self, model_name: str = "qwen2.5:0.5b"):
         self.model_name = model_name
+        self.last_source = "fallback"
+
+    @property
+    def available(self) -> bool:
+        return shutil.which("ollama") is not None
 
     def induce_grammar(self, target_lang: str, language_family: str, constraints: str, examples: list) -> str:
-        # Construct the strict meta-prompt blueprint from Page 14 of the PRD
         prompt_parts = [
-            "[SYSTEM CONTEXT]",
-            "You are an expert NLP systems architect specializing in finite-state language processing.",
-            "",
-            "[GRAMMAR INHERITANCE RULES]",
+            "You are a data extraction assistant. Return ONLY a valid JSON object.",
+            'The JSON must have exactly one key, "mappings", whose value is an array of objects with string keys "input" and "output".',
+            "Copy each input number from the examples and provide its target-language number word.",
+            "Do not include currency units in output; output only the number word.",
             f"Target Language: {target_lang}",
             f"Language Family: {language_family}",
-            f"Linguistic Constraints: {constraints}",
-            "Base System: Use the Lakh/Crore configuration template.",
-            "",
-            "[FEW-SHOT TRAINING SET EXAMPLES]"
+            f"Constraints: {constraints}",
+            "Examples:"
         ]
         
         for ex in examples:
-            prompt_parts.append(f"Input String: \"{ex['input']}\" -> Context: \"{ex['context']}\" -> Output Grammar Rule: {ex['expected']}")
-            
-        prompt_parts.extend([
-            "",
-            "[OUTPUT REQUIREMENTS]",
-            "1. Output code must contain ONLY valid Python syntax utilizing the Pynini library.",
-            "2. Do not include markdown commentary, chat filler, or explanation text.",
-            "3. Every generated FST object must be fully optimized using determinization and minimization."
-        ])
+            prompt_parts.append(f"input={ex['input']}; expected_output={ex['expected']}; context={ex['context']}")
+
+        prompt_parts.append("Copy expected_output exactly. Do not invent, translate, or substitute values.")
         
         prompt = "\n".join(prompt_parts)
         
@@ -39,20 +37,49 @@ class LLMInductionClient:
                 ["ollama", "run", self.model_name, prompt],
                 capture_output=True,
                 text=True,
-                timeout=15
+                encoding="utf-8",
+                errors="replace",
+                timeout=30
             )
             if result.returncode == 0 and result.stdout.strip():
                 raw_output = result.stdout.strip()
-                # Clean up markdown code blocks if the LLM outputted them
-                cleaned = re.sub(r'^```python\s*', '', raw_output, flags=re.IGNORECASE)
-                cleaned = re.sub(r'^```\s*', '', cleaned)
-                cleaned = re.sub(r'\s*```$', '', cleaned)
-                return cleaned.strip()
-        except Exception:
+                mappings = self._parse_mappings(raw_output, examples)
+                if mappings:
+                    self.last_source = "ollama"
+                    return self._build_transducer(mappings)
+        except (OSError, subprocess.SubprocessError):
             pass
             
         # Resilient fallback generator if Ollama is not responding or fails
+        self.last_source = "fallback"
         return self._generate_fallback(target_lang, examples)
+
+    @staticmethod
+    def _parse_mappings(raw_output: str, examples: list) -> list[tuple[str, str]]:
+        match = re.search(r"\{.*\}", raw_output, flags=re.DOTALL)
+        if not match:
+            return []
+        try:
+            payload = json.loads(match.group(0))
+            mappings = payload.get("mappings", [])
+        except (json.JSONDecodeError, AttributeError):
+            return []
+        expected_inputs = {str(example["input"]) for example in examples}
+        parsed = [(str(item["input"]), str(item["output"])) for item in mappings
+                  if isinstance(item, dict) and "input" in item and "output" in item]
+        return parsed if parsed and {item[0] for item in parsed} >= expected_inputs else []
+
+    @staticmethod
+    def _build_transducer(mappings: list[tuple[str, str]]) -> str:
+        mapping_str = ", ".join(json.dumps([key, value], ensure_ascii=False) for key, value in mappings)
+        return "\n".join([
+            "import pynini",
+            "from pynini.lib import pynutil",
+            "",
+            f"transducer = pynini.string_map([{mapping_str}])",
+            "transducer = pynini.determinize(transducer)",
+            "transducer.minimize()",
+        ])
 
     def _generate_fallback(self, target_lang: str, examples: list) -> str:
         # Generate simple but correct Python pynini rules dynamically as fallback

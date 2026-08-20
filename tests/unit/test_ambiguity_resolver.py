@@ -25,6 +25,15 @@ def test_cardinal_classification():
     sir = SIRTransformer.transform_to_sir(entities)
     assert len(sir.entities) == 1
 
+    
+def test_pin_code_classification():
+    tokenizer = MultiScriptTokenizer()
+    tokens = tokenizer.tokenize("PIN code: 560001")
+    contextual_tokens = ContextAnalysisTransducer().analyze_context(tokens)
+    entities = SemanticContextClassifier().classify_semantics(contextual_tokens)
+
+    assert len(entities) == 1
+    assert entities[0].entity_class == "PINCODE"
 def test_ordinal_classification():
     tokenizer = MultiScriptTokenizer()
     transducer = ContextAnalysisTransducer()
@@ -118,9 +127,44 @@ def test_telephone_classification():
     entity = entities[0]
     assert entity.entity_class == "TELEPHONE"
     assert entity.attributes["integer_part"] == "9876543210"
+
+    sir = SIRTransformer.transform_to_sir(entities)
+    assert len(sir.entities) == 1
+
+
+def test_pincode_classification():
+    tokenizer = MultiScriptTokenizer()
+    tokens = tokenizer.tokenize("pincode 560001")
+    contextual_tokens = ContextAnalysisTransducer().analyze_context(tokens)
+    entities = SemanticContextClassifier().classify_semantics(contextual_tokens)
+
+    assert len(entities) == 1
+    assert entities[0].entity_class == "PINCODE"
+    assert entities[0].attributes["integer_part"] == "560001"
     
     sir = SIRTransformer.transform_to_sir(entities)
     assert len(sir.entities) == 1
+
+
+def test_standalone_indian_pincode_classification():
+    tokenizer = MultiScriptTokenizer()
+    tokens = tokenizer.tokenize("560001")
+    contextual_tokens = ContextAnalysisTransducer().analyze_context(tokens)
+    entities = SemanticContextClassifier().classify_semantics(contextual_tokens)
+
+    assert len(entities) == 1
+    assert entities[0].entity_class == "PINCODE"
+
+
+def test_rank_context_overrides_pincode_shape():
+    tokenizer = MultiScriptTokenizer()
+    tokens = tokenizer.tokenize("rank 560001")
+    contextual_tokens = ContextAnalysisTransducer().analyze_context(tokens)
+    entities = SemanticContextClassifier().classify_semantics(contextual_tokens)
+
+    assert len(entities) == 1
+    assert entities[0].entity_class == "ORDINAL"
+    assert entities[0].attributes["integer_part"] == "560001"
 
 
 def test_unicode_digit_normalization():

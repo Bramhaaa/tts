@@ -32,6 +32,10 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
                 Sandbox Playground
             </button>
+            <button class="tab-btn" data-tab="induction-tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"></path><path d="M3 12h18"></path><circle cx="12" cy="12" r="9"></circle></svg>
+                Grammar Induction
+            </button>
             <button class="tab-btn" data-tab="testing-tab">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
                 Interactive Testing
@@ -88,6 +92,7 @@
                                 <button class="sample-tag" data-text="2026 में" data-lang="hi">2026 में (Year/Date - Hindi)</button>
                                 <button class="sample-tag" data-text="29-06-2026" data-lang="hi">29-06-2026 (Full Date - Hindi)</button>
                                 <button class="sample-tag" data-text="9876543210" data-lang="hi">9876543210 (Telephone - Hindi)</button>
+                                <button class="sample-tag" data-text="560001" data-lang="hi">560001 (Indian PIN code - Hindi)</button>
                             </div>
                         </div>
                     </div>
@@ -322,6 +327,35 @@
                         </div>
                     </div>
 
+                </div>
+            </section>
+
+            <!-- TAB 5: GRAMMAR INDUCTION -->
+            <section id="induction-tab" class="tab-content">
+                <div class="grid-2col">
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>LLM Grammar Induction</h2>
+                            <span id="llm-status-badge" class="badge secondary">Checking...</span>
+                        </div>
+                        <p class="description">Generate a candidate Pynini grammar from the selected language configuration. Every result is compiled and fuzz-tested before it is accepted.</p>
+                        <div class="form-group">
+                            <label for="induction-constraints">Linguistic Constraints</label>
+                            <textarea id="induction-constraints" placeholder="Optional constraints, such as cardinal morphology or script rules..."></textarea>
+                        </div>
+                        <button id="induce-btn" class="primary-btn pulse-glow">
+                            <span>Induce and Validate Grammar</span>
+                            <span class="spinner hidden"></span>
+                        </button>
+                    </div>
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>Induction Report</h2>
+                            <span id="induction-result-badge" class="badge secondary">Idle</span>
+                        </div>
+                        <pre id="induction-code" class="terminal-body">Run induction to inspect the generated grammar.</pre>
+                        <p id="induction-validation" class="description"></p>
+                    </div>
                 </div>
             </section>
 

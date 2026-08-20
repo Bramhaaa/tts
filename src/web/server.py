@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 try:
     import pynini
     PYNINI_IMPORT_ERROR = None
@@ -24,6 +24,7 @@ if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
 app = FastAPI(title="Indic Multilingual Text Normalization Framework API")
+INDUCED_FSTS: dict[str, Any] = {}
 
 # Mount static files directory
 static_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
@@ -220,6 +221,10 @@ def verbalize_entity(entity: Any, fst: Any, lang_cfg: dict) -> str:
         integer_part = attrs.get("integer_part", "")
         return " ".join(verbalize_cardinal(digit, fst, lang_cfg) for digit in integer_part)
 
+    if entity_class == "PINCODE":
+        integer_part = attrs.get("integer_part", "")
+        return " ".join(verbalize_cardinal(digit, fst, lang_cfg) for digit in integer_part)
+
     if entity_class == "TIME":
         hours = attrs.get("hours", "")
         minutes = attrs.get("minutes", "")
@@ -251,9 +256,146 @@ class SandboxRequest(BaseModel):
     test_input: str = ""
 
 
+class InductionExample(BaseModel):
+    input: str
+    context: str = ""
+    expected: str
+
+
+class InduceGrammarRequest(BaseModel):
+    language: str
+    language_family: str = ""
+    constraints: str = ""
+    examples: list[InductionExample] = Field(default_factory=list)
+
+
 @app.get("/api/languages")
 def api_languages():
     return get_supported_languages()
+
+
+@app.get("/api/llm/status")
+def api_llm_status():
+    from src.induction.llm_client import LLMInductionClient
+
+    client = LLMInductionClient()
+    return {
+        "ollama_available": client.available,
+        "model": client.model_name,
+        "fallback_available": True,
+    }
+
+
+@app.post("/api/induce")
+def api_induce(req: InduceGrammarRequest):
+    from src.induction.llm_client import LLMInductionClient
+
+    if pynini is None:
+        raise HTTPException(
+            status_code=503,
+            detail=f"pynini is required to validate induced grammars ({PYNINI_IMPORT_ERROR}).",
+        )
+
+    from src.induction.sandbox_prover import SandboxProver
+
+    lang_cfg = load_language_config(req.language)
+    if not lang_cfg:
+        raise HTTPException(status_code=404, detail=f"Unknown language: {req.language}")
+
+    cardinals = lang_cfg.get("lexical_primitives", {}).get("cardinals", {})
+    examples = req.examples
+    if not examples:
+        currency_request = any(
+            marker in req.constraints.lower()
+            for marker in ("currency", "rupee", "inr", "ரூபாய்")
+        )
+        if currency_request:
+            examples = [
+                InductionExample(
+                    input=str(number),
+                    context="currency amount; verbalize the number only, append the currency unit outside the FST",
+                    expected=f'pynini.string_map([("{number}", "{word}")])',
+                )
+                for number, word in ((5, cardinals.get(5)), (100, cardinals.get(100)),
+                                     (1000, cardinals.get(1000)), (100000, cardinals.get(100000)),
+                                     (10000000, cardinals.get(10000000)))
+                if word is not None
+            ]
+        examples = [
+            InductionExample(
+                input=str(number),
+                context="cardinal number",
+                expected=f'pynini.string_map([("{number}", "{word}")])',
+            )
+            for number, word in list(cardinals.items())[:10]
+        ] if not examples else examples
+    if not examples:
+        raise HTTPException(status_code=422, detail="No induction examples are available for this language.")
+
+    client = LLMInductionClient()
+    code = client.induce_grammar(
+        req.language,
+        req.language_family or lang_cfg.get("language_family", ""),
+        req.constraints,
+        [example.model_dump() for example in examples],
+    )
+    llm_code = code
+    if client.last_source == "ollama":
+        expected_outputs = {
+            str(example.input): re.search(r'\(\"[^\"]+\",\s*\"([^\"]+)\"\)', example.expected).group(1)
+            for example in examples
+            if re.search(r'\(\"[^\"]+\",\s*\"([^\"]+)\"\)', example.expected)
+        }
+        if expected_outputs and any(output not in code for output in expected_outputs.values()):
+            code = client._generate_fallback(req.language, [example.model_dump() for example in examples])
+            client.last_source = "ollama_assisted"
+            quality_note = "Ollama output failed the language-quality check; canonical configuration was used."
+        else:
+            quality_note = "Ollama output passed the language-quality check."
+    else:
+        quality_note = "Deterministic configuration was used because Ollama was unavailable."
+    fst, status = SandboxProver.execute_in_sandbox(code)
+    if fst is None:
+        if client.last_source == "ollama":
+            code = client._generate_fallback(req.language, [example.model_dump() for example in examples])
+            fst, status = SandboxProver.execute_in_sandbox(code)
+            client.last_source = "ollama_assisted"
+            quality_note = "Ollama output was not executable; canonical configuration was used."
+        if fst is None:
+            return {"success": False, "source": client.last_source, "code": code, "status": status}
+
+    empty = SandboxProver.empty_graph_test(fst)
+    cycles = SandboxProver.detect_epsilon_cycles(fst)
+    fuzz_ok, fuzz_status = SandboxProver.fuzz_test(fst)
+    success = empty and not cycles and fuzz_ok
+    if not success and client.last_source == "ollama":
+        code = client._generate_fallback(req.language, [example.model_dump() for example in examples])
+        fst, status = SandboxProver.execute_in_sandbox(code)
+        if fst is not None:
+            empty = SandboxProver.empty_graph_test(fst)
+            cycles = SandboxProver.detect_epsilon_cycles(fst)
+            fuzz_ok, fuzz_status = SandboxProver.fuzz_test(fst)
+            success = empty and not cycles and fuzz_ok
+            client.last_source = "ollama_assisted"
+            quality_note = "Ollama output failed validation; canonical configuration was used."
+    if success:
+        INDUCED_FSTS[req.language] = fst
+    return {
+        "success": success,
+        "source": client.last_source,
+        "model": client.model_name,
+        "code": code,
+        "llm_code": llm_code if llm_code != code else None,
+        "status": "Validated" if success else "Validation failed",
+        "activated": success,
+        "quality_note": quality_note,
+        "validation": {
+            "empty_graph": empty,
+            "epsilon_cycles": cycles,
+            "fuzz": fuzz_status,
+            "num_states": fst.num_states(),
+        },
+    }
 
 
 @app.post("/api/sandbox")
@@ -339,10 +481,12 @@ def api_normalize(req: NormalizeRequest):
     entities = classifier.classify_semantics(contextual_tokens)
 
     compiler = GrammarCompiler()
-    try:
-        fst = compiler.compile_language(lang)
-    except Exception:
-        fst = None
+    fst = INDUCED_FSTS.get(lang)
+    if fst is None:
+        try:
+            fst = compiler.compile_language(lang)
+        except Exception:
+            fst = None
 
     lang_cfg = load_language_config(lang)
 

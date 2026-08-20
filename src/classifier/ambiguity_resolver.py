@@ -19,7 +19,7 @@ SIR_SCHEMA = {
   "properties": {
     "entity_class": {
       "type": "string",
-      "enum": ["CARDINAL", "ORDINAL", "DATE", "TIME", "CURRENCY", "MEASURE", "TELEPHONE"]
+    "enum": ["CARDINAL", "ORDINAL", "DATE", "TIME", "CURRENCY", "MEASURE", "TELEPHONE", "PINCODE"]
     },
     "raw_source": { "type": "string" },
     "attributes": {
@@ -317,13 +317,22 @@ class SemanticContextClassifier:
                 
                 # Case marking detection based on right postposition
                 case_marking = "OBLIQUE" if features["has_right_postposition"] else "DIRECT"
+
+                nearby_text = " ".join(
+                    context_token.text.lower()
+                    for context_token in (ct.left_context + ct.right_context)
+                )
+                rank_context = any(
+                    marker in nearby_text
+                    for marker in ("rank", "position", "place", "स्थान", "क्रमांक", "क्रम", "रैंक")
+                )
                 
                 # 3a. Ordinal Entity
-                if is_ordinal:
+                if is_ordinal or rank_context:
                     integer_part = self._digits_only(raw_text)
                     entities.append(SemanticEntity(
                         entity_class="ORDINAL",
-                        raw_source=ordinal_raw,
+                        raw_source=ordinal_raw if is_ordinal else raw_text,
                         attributes={
                             "integer_part": integer_part,
                             "morphosyntax_context": {
@@ -390,6 +399,19 @@ class SemanticContextClassifier:
 
                 # 3d. Telephone Entity
                 cleaned_numeric = re.sub(r'[^0-9]', '', normalized_raw_text)
+                if len(cleaned_numeric) == 6 and cleaned_numeric[0] != "0":
+                    entities.append(SemanticEntity(
+                        entity_class="PINCODE",
+                        raw_source=raw_text,
+                        attributes={
+                            "integer_part": cleaned_numeric,
+                            "morphosyntax_context": {
+                                "case_marking": case_marking
+                            }
+                        }
+                    ))
+                    continue
+
                 if len(cleaned_numeric) == 10:
                     entities.append(SemanticEntity(
                         entity_class="TELEPHONE",

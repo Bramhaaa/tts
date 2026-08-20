@@ -70,6 +70,18 @@ transducer = cardinals_map
             }
         }
 
+        try {
+            const llmRes = await fetch("/api/llm/status");
+            const llm = await llmRes.json();
+            const badge = document.getElementById("llm-status-badge");
+            if (badge) {
+                badge.textContent = llm.ollama_available ? `Ollama: ${llm.model}` : "Fallback mode";
+                badge.className = llm.ollama_available ? "badge" : "badge secondary";
+            }
+        } catch (e) {
+            console.error("Failed to load LLM status:", e);
+        }
+
         // Load Dataset Statistics
         try {
             const statsRes = await fetch("/api/stats");
@@ -426,6 +438,46 @@ transducer = cardinals_map
             } finally {
                 runSandboxBtn.disabled = false;
                 runSandboxBtn.querySelector(".spinner").classList.add("hidden");
+            }
+        });
+    }
+
+    const induceBtn = document.getElementById("induce-btn");
+    const inductionConstraints = document.getElementById("induction-constraints");
+    const inductionCode = document.getElementById("induction-code");
+    const inductionValidation = document.getElementById("induction-validation");
+    const inductionResultBadge = document.getElementById("induction-result-badge");
+
+    if (induceBtn) {
+        induceBtn.addEventListener("click", async () => {
+            induceBtn.disabled = true;
+            induceBtn.querySelector(".spinner").classList.remove("hidden");
+            inductionResultBadge.textContent = "Running...";
+            inductionValidation.textContent = "Generating and validating grammar...";
+            try {
+                const res = await fetch("/api/induce", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        language: langSelect.value,
+                        constraints: inductionConstraints.value
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Induction request failed");
+                inductionCode.textContent = data.code || "No generated code returned.";
+                inductionResultBadge.textContent = data.success
+                    ? (data.source === "ollama" ? "Validated (Ollama)" : data.source === "ollama_assisted" ? "Validated (Ollama-assisted)" : "Validated (configuration)")
+                    : "Rejected";
+                inductionValidation.textContent = data.success
+                    ? `${data.quality_note} States: ${data.validation.num_states}. Fuzz: ${data.validation.fuzz}`
+                    : (data.status || "Validation failed");
+            } catch (e) {
+                inductionResultBadge.textContent = "Unavailable";
+                inductionValidation.textContent = e.message;
+            } finally {
+                induceBtn.disabled = false;
+                induceBtn.querySelector(".spinner").classList.add("hidden");
             }
         });
     }
